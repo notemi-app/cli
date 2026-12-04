@@ -1,0 +1,25 @@
+# The API grows additively; this notices when the committed types fall behind the live
+# OpenAPI document, so new fields and routes reach the CLI.
+name: Types in sync with the API
+
+on:
+    pull_request:
+    schedule:
+        - cron: '0 6 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    check-types:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm check:types

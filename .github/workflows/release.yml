@@ -1,0 +1,38 @@
+# Publishes to npm on a `v*` tag through trusted publishing (OIDC): no npm token in the repo,
+# and npm attaches provenance by itself. Trusted publishing needs Node >= 22.14 and
+# npm >= 11.5.1, and the trusted publisher configured for this repo in the package settings.
+name: Release
+
+on:
+    push:
+        tags: ['v*']
+
+permissions:
+    contents: read
+    id-token: write
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: Tag matches package.json
+              run: |
+                  version=$(node -p "require('./package.json').version")
+                  if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+                    echo "Tag $GITHUB_REF_NAME does not match package.json version $version" >&2
+                    exit 1
+                  fi
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: pnpm
+                  registry-url: https://registry.npmjs.org
+            - run: npm install -g npm@latest
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm lint
+            - run: pnpm typecheck
+            - run: pnpm test
+            - run: pnpm build
+            - run: npm publish --access public

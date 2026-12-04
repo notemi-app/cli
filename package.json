@@ -1,0 +1,61 @@
+{
+    "name": "@notemi/cli",
+    "version": "0.1.0",
+    "description": "Command-line client for Notemi: notes, tasks and links from your terminal and scripts",
+    "license": "MIT",
+    "type": "module",
+    "bin": {
+        "notemi": "dist/index.js"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "README.ru.md",
+        "LICENSE"
+    ],
+    "engines": {
+        "node": ">=22.12.0"
+    },
+    "keywords": [
+        "notemi",
+        "cli",
+        "notes",
+        "tasks",
+        "todo"
+    ],
+    "homepage": "https://github.com/notemi-app/cli#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/notemi-app/cli.git"
+    },
+    "bugs": {
+        "url": "https://github.com/notemi-app/cli/issues"
+    },
+    "packageManager": "pnpm@12.14.0",
+    "scripts": {
+        "build": "tsup",
+        "lint": "eslint .",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "test:smoke": "node scripts/smoke.mjs",
+        "gen:types": "node scripts/gen-types.mjs",
+        "check:types": "node scripts/gen-types.mjs --check",
+        "format": "prettier --write .",
+        "prepublishOnly": "pnpm run build"
+    },
+    "dependencies": {
+        "commander": "^15.1.0",
+        "openapi-fetch": "^0.17.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@types/node": "^22.20.7",
+        "eslint": "^10.5.0",
+        "openapi-typescript": "^7.13.0",
+        "prettier": "^3.8.4",
+        "tsup": "^8.5.1",
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.61.0",
+        "vitest": "^4.1.12"
+    }
+}
