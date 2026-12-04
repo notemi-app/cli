@@ -17,7 +17,10 @@ export class Runtime {
     }
 
     async token(): Promise<{ token: string; source: TokenSource }> {
-        const resolved = resolveToken(this.ctx.env, await this.loadConfig());
+        // The file is read only without NOTEMI_TOKEN: a broken config must not stop a cron job
+        // that passes its token through the environment.
+        const fromEnv = resolveToken(this.ctx.env, {});
+        const resolved = fromEnv ?? resolveToken(this.ctx.env, await this.loadConfig());
         if (!resolved) {
             throw new CliError('No API token.', EXIT.auth, 'NO_TOKEN', { hint: TOKEN_HINT });
         }

@@ -1,4 +1,4 @@
-import { statSync } from 'node:fs';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { configPath, maskToken } from '../src/config.js';
@@ -13,6 +13,13 @@ describe('token source', () => {
         expect(cli.requests[0]!.headers.get('Authorization')).toBe(
             `Bearer ${TOKEN_ENV.NOTEMI_TOKEN}`
         );
+    });
+
+    it('a broken config file does not block NOTEMI_TOKEN', async () => {
+        const cli = harness({ env: TOKEN_ENV });
+        mkdirSync(dirname(cli.configPath), { recursive: true });
+        writeFileSync(cli.configPath, '{ not json');
+        expect((await cli.run('me')).code).toBe(0);
     });
 
     it('without any token: exit 3, no request, a hint where to get one', async () => {
