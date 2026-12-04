@@ -1,0 +1,15 @@
+{
+    "name": "notemi",
+    "version": "0.0.1",
+    "description": "The Notemi CLI is published as @notemi/cli. Install it with: npm install -g @notemi/cli",
+    "license": "MIT",
+    "homepage": "https://github.com/notemi-app/cli#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/notemi-app/cli.git",
+        "directory": "name-pointer"
+    },
+    "files": [
+        "README.md"
+    ]
+}
