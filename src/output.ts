@@ -65,6 +65,8 @@ export function itemDetails(item: Item): string {
         field('Reminders', item.reminders.map(r => `${r.offsetMinutes} min before`).join(', '));
     }
     field('URL', item.url);
+    // A shared task is read-only through the API: say so before the user tries to change it.
+    if (item.shared) field('Shared', 'yes (read-only here, change it in the app)');
     field('Version', String(item.version));
     field('Updated', item.updatedAt);
     if (item.subtasks?.length) {

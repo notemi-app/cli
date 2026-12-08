@@ -133,6 +133,26 @@ export interface paths {
         patch: operations['updateItem'];
         trace?: never;
     };
+    '/v1/items/{id}/revisions': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * История версий записи
+         * @description Сохранённые версии записи, от новой к старой: заголовок, тело, адрес и категория на момент правки. Версия появляется при создании записи и при правке заголовка, тела, адреса или категории; смена срока, приоритета, статуса и пунктов чеклиста версий не создаёт. Нужна подписка Pro у владельца токена — без неё `403 PLAN_REQUIRED`. Отката отдельным вызовом нет: чтобы вернуть версию, отправьте её поля в `updateItem`; у версии с `fields: null` адрес и категорию не трогайте. Запись в Корзине и чужая — `404`. Ничего не меняет.
+         */
+        get: operations['listItemRevisions'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     '/v1/items/{id}/subtasks': {
         parameters: {
             query?: never;
@@ -311,6 +331,126 @@ export interface paths {
          * @description Меняет `name` и/или `color`. Последняя правка побеждает.
          */
         patch: operations['updateCategory'];
+        trace?: never;
+    };
+    '/v1/trash': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Записи в Корзине
+         * @description Удалённые записи, которые ещё можно восстановить в приложении, постранично, недавно удалённые первыми. Без `workspaceId` — по всем пространствам. У записи нет `status`, зато есть `deletedAt` и `purgeAt` — когда она удалится окончательно. Нужен для полной копии данных. Остальные вызовы запись из Корзины по-прежнему не видят: `getItem` даёт `404`, `listItemChanges` — её id в `deletedIds`. Восстановить запись или удалить её окончательно через API нельзя. Ничего не меняет.
+         */
+        get: operations['listTrash'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/files': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Файлы хранилища
+         * @description Файлы пользователя из раздела «Файлы», постранично, от старых к новым. Без `workspaceId` — по всем пространствам. Отдаёт метаданные; байты — `downloadFile`. Доступно на любом тарифе. Файл, загруженный во время обхода, может не попасть в текущий обход — он придёт в следующем. Загрузить, переименовать или удалить файл через API нельзя. Ничего не меняет.
+         */
+        get: operations['listFiles'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/files/{id}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Метаданные файла
+         * @description Имя, тип, размер и `etag` одного файла. Чужой и удалённый файл — `404`. Ничего не меняет.
+         */
+        get: operations['getFile'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/files/{id}/content': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Скачать файл
+         * @description Байты файла одним ответом, до 200 МБ; докачки (`Range`) нет. Заголовки: `Content-Type` файла, `Content-Length`, `ETag`, `Content-Disposition: attachment` с именем. `Content-Length` равен `bytes`, `ETag` — `etag` из метаданных: ими проверяйте целостность. С `If-None-Match`, равным `etag`, неизменившийся файл отвечает `304` без тела. Запрос считается в лимите частоты как один. Достаточно токена `read`. Ничего не меняет.
+         */
+        get: operations['downloadFile'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/note-images': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Картинки заметок
+         * @description Картинки, вставленные в записи пользователя, постранично, от старых к новым; с `itemId` — только одной записи. Картинки записей из Корзины входят. `id` картинки — тот же, что в адресе `/note-images/<id>` в теле заметки. Отдаёт метаданные; байты — `downloadNoteImage`. Загрузить или удалить картинку через API нельзя. Ничего не меняет.
+         */
+        get: operations['listNoteImages'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/note-images/{id}/content': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Скачать картинку заметки
+         * @description Байты картинки. `id` берите из `listNoteImages` или из адреса `/note-images/<id>` в `content` и `contentHtml` заметки — тот адрес токеном не открывается, этот открывается. Заголовки: `Content-Type` картинки, `Content-Length`, `ETag`, `Content-Disposition: inline`. С `If-None-Match`, равным прошлому `ETag`, неизменившаяся картинка отвечает `304` без тела. Достаточно токена `read`. Ничего не меняет.
+         */
+        get: operations['downloadNoteImage'];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     '/v1/openapi.json': {
@@ -499,6 +639,11 @@ export interface components {
                  * @description Текущая дата в поясе профиля, `YYYY-MM-DD`. От неё считайте «сегодня», «просрочено» и «на неделе» для `dueFrom`/`dueTo` в `listItems`
                  */
                 today: string;
+                /**
+                 * Format: date-time
+                 * @description Когда создан аккаунт
+                 */
+                createdAt: string;
             };
             token: {
                 id: string;
@@ -516,7 +661,7 @@ export interface components {
         /** @description Тело любого отказа */
         Error: {
             statusCode: number;
-            /** @description Машинный код отказа: `VALIDATION_FAILED`, `NOT_FOUND`, `VERSION_CONFLICT`, `CONFLICT`, `CURSOR_EXPIRED`, `RATE_LIMITED`, `API_TOKEN_INVALID`, `API_TOKEN_SCOPE`, `ACCOUNT_BLOCKED`, `FORBIDDEN`, `SUBTASK_ID_CONFLICT`. Ветвитесь по нему, а не по тексту */
+            /** @description Машинный код отказа: `VALIDATION_FAILED`, `NOT_FOUND`, `VERSION_CONFLICT`, `CONFLICT`, `CURSOR_EXPIRED`, `RATE_LIMITED`, `API_TOKEN_INVALID`, `API_TOKEN_SCOPE`, `ACCOUNT_BLOCKED`, `FORBIDDEN`, `SUBTASK_ID_CONFLICT`, `PLAN_REQUIRED` (нужна подписка Pro), `SHARED_READ_ONLY` (общая задача через API только читается). Ветвитесь по нему, а не по тексту; незнакомый код трактуйте по `statusCode` */
             code: string;
             /** @description Пояснение для разработчика, не для показа */
             message: string;
@@ -541,6 +686,10 @@ export interface components {
             color: string | null;
             /** @description Пространство по умолчанию: туда попадают записи без `workspaceId` */
             isDefault: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         ItemsPage: {
             items: components['schemas']['Item'][];
@@ -593,9 +742,13 @@ export interface components {
                 | 'alice'
                 | 'extension'
                 | 'api'
-                | 'mobile';
+                | 'mobile'
+                | 'bookmarks_import'
+                | 'google_import';
             /** @description Версия полей записи; передайте её в `PATCH`, чтобы не затереть чужую правку. Правка пунктов чеклиста её не меняет — изменения записи отслеживайте по `updatedAt` */
             version: number;
+            /** @description `true` — общая задача: пользователь поделился ею с другими людьми. Через API такая задача только читается: любой изменяющий запрос к ней — `403 SHARED_READ_ONLY`, менять её нужно в приложении. Задачи, полученные от других, API не отдаёт */
+            shared: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -636,6 +789,48 @@ export interface components {
             /** @description `null` — изменения прочитаны все */
             nextCursor: string | null;
         };
+        ItemRevisions: {
+            /** @description От новой к старой. Курсора нет: версий немного */
+            revisions: components['schemas']['ItemRevision'][];
+        };
+        /** @description Сохранённая версия записи */
+        ItemRevision: {
+            /** Format: uuid */
+            id: string;
+            /** @description Версия записи, которую она получила после этой правки */
+            version: number;
+            title: string | null;
+            /** @description Тело версии: у заметки — Markdown, как у `Item.content` */
+            content: string | null;
+            /** @description Хранимый HTML тела версии заметки; у задачи и ссылки `null` */
+            contentHtml: string | null;
+            /**
+             * @description Канал правки, создавшей версию
+             * @enum {string}
+             */
+            source:
+                | 'web'
+                | 'tg_bot'
+                | 'tg_miniapp'
+                | 'vk_miniapp'
+                | 'tg_import'
+                | 'alice'
+                | 'extension'
+                | 'api'
+                | 'mobile'
+                | 'google'
+                | 'bookmarks_import'
+                | 'google_import';
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Адрес и категория записи на момент версии. `null` целиком — для этой версии они не записывались (версия старше этой возможности), и их значение неизвестно. Это не то же, что `fields.url: null` — «адреса не было». Откатывая запись к версии с `fields: null`, не трогайте её `url` и `categoryId` */
+            fields: {
+                /** @description `null` — адреса не было */
+                url: string | null;
+                /** @description `null` — без категории */
+                categoryId: string | null;
+            } | null;
+        };
         Pins: {
             pins: components['schemas']['Pin'][];
         };
@@ -673,6 +868,131 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        TrashPage: {
+            /** @description Удалённые записи, недавно удалённые первыми */
+            items: components['schemas']['TrashItem'][];
+            /** @description `null` — последняя страница */
+            nextCursor: string | null;
+        };
+        /** @description Запись в Корзине. Через API не восстанавливается и не удаляется окончательно */
+        TrashItem: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Пространство записи
+             */
+            workspaceId: string;
+            /**
+             * @description `note` — заметка, `task` — задача, `link` — ссылка
+             * @enum {string}
+             */
+            type: 'note' | 'task' | 'link';
+            title: string | null;
+            /** @description Тело: у заметки — Markdown, как у `Item.content` */
+            content: string | null;
+            /** @description Хранимый HTML тела заметки; у задачи и ссылки `null` */
+            contentHtml: string | null;
+            /** @description Адрес ссылки (`type: link`) */
+            url: string | null;
+            /** @description Категория записи на момент удаления. Её самой могли удалить позже — тогда среди `listCategories` такой категории нет */
+            categoryId: string | null;
+            /** @description 0 — нет, 1 — низкий, 2 — средний, 3 — высокий */
+            priority: 0 | 1 | 2 | 3;
+            /** @description Срок, `YYYY-MM-DD` */
+            dueDate: string | null;
+            /** @description Время срока, `HH:MM` в поясе пользователя */
+            dueTime: string | null;
+            /** @description Чеклист в порядке отображения */
+            subtasks: components['schemas']['Subtask'][];
+            reminders: components['schemas']['Reminder'][];
+            repeat: components['schemas']['RepeatRuleOutput'] | null;
+            /**
+             * @description Канал, через который запись создана
+             * @enum {string}
+             */
+            source:
+                | 'web'
+                | 'tg_bot'
+                | 'tg_miniapp'
+                | 'vk_miniapp'
+                | 'tg_import'
+                | 'alice'
+                | 'extension'
+                | 'api'
+                | 'mobile'
+                | 'bookmarks_import'
+                | 'google_import';
+            version: number;
+            /** @description `true` — общая задача: пользователь поделился ею с другими людьми. Через API такая задача только читается: любой изменяющий запрос к ней — `403 SHARED_READ_ONLY`, менять её нужно в приложении. Задачи, полученные от других, API не отдаёт */
+            shared: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * Format: date-time
+             * @description Когда запись перенесена в Корзину
+             */
+            deletedAt: string;
+            /**
+             * Format: date-time
+             * @description Когда запись удалится окончательно, если её не восстановят в приложении
+             */
+            purgeAt: string;
+        };
+        FilesPage: {
+            /** @description От старых к новым */
+            files: components['schemas']['File'][];
+            /** @description `null` — последняя страница */
+            nextCursor: string | null;
+        };
+        /** @description Файл хранилища. Байты — отдельным запросом `downloadFile` */
+        File: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Пространство, в котором лежит файл
+             */
+            workspaceId: string;
+            /** @description Имя файла с расширением */
+            name: string;
+            /** @description Тип содержимого, заявленный при загрузке */
+            mime: string;
+            /** @description Размер в байтах */
+            bytes: number;
+            /** @description Валидатор содержимого — значение заголовка `ETag` ответа `downloadFile`, вместе с кавычками. Передайте его в `If-None-Match`, чтобы не скачивать неизменившийся файл. Переименование его не меняет */
+            etag: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NoteImagesPage: {
+            /** @description От старых к новым */
+            images: components['schemas']['NoteImage'][];
+            /** @description `null` — последняя страница */
+            nextCursor: string | null;
+        };
+        /** @description Картинка заметки. Байты — отдельным запросом `downloadNoteImage` */
+        NoteImage: {
+            /**
+             * Format: uuid
+             * @description Тот же идентификатор, что в адресе картинки в теле заметки: `/note-images/<id>`
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Запись, которой принадлежит картинка
+             */
+            itemId: string;
+            /** @description SHA-256 содержимого, hex */
+            sha256: string;
+            mime: string;
+            /** @description Размер в байтах */
+            bytes: number;
+            /** Format: date-time */
+            createdAt: string;
         };
         /** @description Повтор срока задачи: `freq` (`day`/`week`/`month`/`year`), `interval` — каждые N периодов, `byday` — дни недели, `until` — дата окончания серии */
         RepeatRuleOutput: {
@@ -720,7 +1040,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -767,7 +1087,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -838,7 +1158,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -919,7 +1239,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -994,7 +1314,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1066,7 +1386,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1125,7 +1445,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1182,7 +1502,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1254,7 +1574,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1274,6 +1594,65 @@ export interface operations {
             };
             /** @description `VERSION_CONFLICT` — `version` устарела, ничего не применено; `CONFLICT` — состояние изменилось */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `RATE_LIMITED` — превышен лимит, повторите через `Retry-After` секунд */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    listItemRevisions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description id записи */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Версии записи */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['ItemRevisions'];
+                };
+            };
+            /** @description `API_TOKEN_INVALID` — токена нет, он неизвестен, отозван или истёк */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `NOT_FOUND` — нет, чужое или удалено */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1347,7 +1726,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1415,7 +1794,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1489,7 +1868,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1546,7 +1925,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1603,7 +1982,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1659,7 +2038,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1707,7 +2086,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1764,7 +2143,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1820,7 +2199,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1879,7 +2258,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1960,7 +2339,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2030,7 +2409,7 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2102,7 +2481,417 @@ export interface operations {
                     'application/json': components['schemas']['Error'];
                 };
             };
-            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `NOT_FOUND` — нет, чужое или удалено */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `RATE_LIMITED` — превышен лимит, повторите через `Retry-After` секунд */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    listTrash: {
+        parameters: {
+            query?: {
+                /** @description Только Корзина этого пространства. Без него — всех пространств */
+                workspaceId?: string;
+                /** @description Размер страницы, 1–100 */
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Страница Корзины */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['TrashPage'];
+                };
+            };
+            /** @description `VALIDATION_FAILED` — нарушения по полям в `issues` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_INVALID` — токена нет, он неизвестен, отозван или истёк */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `NOT_FOUND` — нет, чужое или удалено */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `RATE_LIMITED` — превышен лимит, повторите через `Retry-After` секунд */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    listFiles: {
+        parameters: {
+            query?: {
+                /** @description Только файлы этого пространства. Без него — всех пространств */
+                workspaceId?: string;
+                /** @description Размер страницы, 1–100 */
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Страница файлов */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['FilesPage'];
+                };
+            };
+            /** @description `VALIDATION_FAILED` — нарушения по полям в `issues` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_INVALID` — токена нет, он неизвестен, отозван или истёк */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `NOT_FOUND` — нет, чужое или удалено */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `RATE_LIMITED` — превышен лимит, повторите через `Retry-After` секунд */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    getFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description id файла */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Файл */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['File'];
+                };
+            };
+            /** @description `API_TOKEN_INVALID` — токена нет, он неизвестен, отозван или истёк */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `NOT_FOUND` — нет, чужое или удалено */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `RATE_LIMITED` — превышен лимит, повторите через `Retry-After` секунд */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    downloadFile: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Валидатор прошлого ответа (`ETag`), вместе с кавычками */
+                'If-None-Match'?: string;
+            };
+            path: {
+                /** @description id файла */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Байты файла */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/octet-stream': unknown;
+                };
+            };
+            /** @description Файл не изменился, тела нет */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `API_TOKEN_INVALID` — токена нет, он неизвестен, отозван или истёк */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `NOT_FOUND` — нет, чужое или удалено */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `RATE_LIMITED` — превышен лимит, повторите через `Retry-After` секунд */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    listNoteImages: {
+        parameters: {
+            query?: {
+                /** @description Только картинки этой записи. Без него — всех записей пользователя */
+                itemId?: string;
+                /** @description Размер страницы, 1–100 */
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Страница картинок */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['NoteImagesPage'];
+                };
+            };
+            /** @description `VALIDATION_FAILED` — нарушения по полям в `issues` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_INVALID` — токена нет, он неизвестен, отозван или истёк */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `NOT_FOUND` — нет, чужое или удалено */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `RATE_LIMITED` — превышен лимит, повторите через `Retry-After` секунд */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    downloadNoteImage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Валидатор прошлого ответа (`ETag`), вместе с кавычками */
+                'If-None-Match'?: string;
+            };
+            path: {
+                /** @description id картинки */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Байты картинки */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/octet-stream': unknown;
+                };
+            };
+            /** @description Картинка не изменилась, тела нет */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `API_TOKEN_INVALID` — токена нет, он неизвестен, отозван или истёк */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description `API_TOKEN_SCOPE` — токен `read` на изменяющем методе; `SHARED_READ_ONLY` — изменяющий запрос к общей задаче; `PLAN_REQUIRED` — нужна подписка Pro; `ACCOUNT_BLOCKED`, `FORBIDDEN` */
             403: {
                 headers: {
                     [name: string]: unknown;

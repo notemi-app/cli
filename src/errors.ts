@@ -47,6 +47,9 @@ const CODE_MESSAGES: Record<string, string> = {
     API_TOKEN_SCOPE: 'This token is read-only. Changes need a token with write access.',
     ACCOUNT_BLOCKED: 'The Notemi account is blocked.',
     FORBIDDEN: 'Access is denied for this account.',
+    SHARED_READ_ONLY:
+        'This task is shared with other people, so the API can only read it. Nothing was applied: change it in the Notemi app.',
+    PLAN_REQUIRED: 'This needs a Notemi Pro subscription.',
     NOT_FOUND: 'Not found: it does not exist, belongs to someone else or was deleted.',
     VALIDATION_FAILED: 'The request did not pass validation.',
     VERSION_CONFLICT:

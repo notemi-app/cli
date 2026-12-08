@@ -44,6 +44,13 @@ describe('error text', () => {
         expect(stderr).toContain('write access');
     });
 
+    it('a shared task is reported as read-only, not as an access problem', async () => {
+        const result = await failing(403, 'SHARED_READ_ONLY').run('items', 'delete', ID);
+        expect(result.code).toBe(3);
+        expect(result.stderr).toContain('change it in the Notemi app');
+        expect(result.stderr).toContain('[SHARED_READ_ONLY]');
+    });
+
     it('426 prints the update command', async () => {
         const { stderr } = await failing(426, 'CLIENT_UPGRADE_REQUIRED').run('me');
         expect(stderr).toContain('npm install -g @notemi/cli@latest');
